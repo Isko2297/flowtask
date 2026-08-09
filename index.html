@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0e10" />
+  <title>FlowTask — To‑Do Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-root"></div>
+
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">✓</div>
+      <h1>FlowTask</h1>
+      <p class="muted">Ваш личный рабочий to‑do board</p>
+      <form id="auth-form">
+        <label>Email<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Пароль<input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Минимум 6 символов"></label>
+        <button class="primary full" type="submit" id="auth-submit">Войти</button>
+      </form>
+      <button class="ghost full" id="auth-toggle" type="button">Создать аккаунт</button>
+      <p id="auth-hint" class="small muted">Для синхронизации между устройствами нужен аккаунт.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="window-dots"><i></i><i></i><i></i></div>
+        <div class="brand">
+          <span class="brand-mark small">✓</span>
+          <span>FlowTask</span>
+        </div>
+        <button id="mobile-close-sidebar" class="icon-btn mobile-only" aria-label="Закрыть меню">×</button>
+      </div>
+
+      <div class="search-wrap">
+        <span>⌕</span>
+        <input id="search" type="search" placeholder="Поиск задач..." />
+      </div>
+
+      <nav class="nav-grid">
+        <button class="nav-card active" data-filter="today">
+          <span class="nav-icon blue">◷</span><span>Сегодня</span><b id="count-today">0</b>
+        </button>
+        <button class="nav-card" data-filter="all">
+          <span class="nav-icon gray">◉</span><span>Все</span><b id="count-all">0</b>
+        </button>
+        <button class="nav-card" data-filter="completed">
+          <span class="nav-icon green">✓</span><span>Завершено</span><b id="count-completed">0</b>
+        </button>
+        <button class="nav-card" data-filter="overdue">
+          <span class="nav-icon red">!</span><span>Просрочено</span><b id="count-overdue">0</b>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-title"><span>Мои списки</span><button id="add-person" class="mini-btn" title="Добавить человека">+</button></div>
+        <button class="list-item" data-filter="today"><span class="dot inbox"></span>Сегодня <b id="list-today">0</b></button>
+        <button class="list-item" data-filter="inprogress"><span class="dot work"></span>В работе <b id="list-inprogress">0</b></button>
+        <button class="list-item" data-filter="completed"><span class="dot done"></span>Завершено <b id="list-completed">0</b></button>
+      </div>
+
+      <div class="sidebar-section people-section">
+        <div class="section-title"><span>Ответственные</span></div>
+        <div id="people-list" class="people-list"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button id="new-task-side" class="primary full">＋ Новая задача</button>
+        <button id="logout" class="ghost full">Выйти</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="mobile-open-sidebar" class="icon-btn mobile-only">☰</button>
+        <div>
+          <div class="eyebrow">Рабочее пространство</div>
+          <h2 id="page-title">Сегодня</h2>
+        </div>
+        <div class="top-actions">
+          <span id="sync-status" class="sync-status"><span class="sync-dot"></span> Синхронизировано</span>
+          <button id="new-task" class="primary">＋ <span class="desktop-only">Новая задача</span></button>
+        </div>
+      </header>
+
+      <section class="stats-row">
+        <div class="stat"><span>Сегодня</span><strong id="stat-today">0</strong></div>
+        <div class="stat"><span>В работе</span><strong id="stat-progress">0</strong></div>
+        <div class="stat"><span>Готово</span><strong id="stat-done">0</strong></div>
+        <div class="stat"><span>Средний прогресс</span><strong id="stat-percent">0%</strong></div>
+      </section>
+
+      <section class="board" id="board">
+        <div class="column today-column">
+          <div class="column-head">
+            <div><span class="column-dot today"></span><h3>Сегодня</h3><span id="today-column-count" class="count-pill">0</span></div>
+            <button class="column-menu" data-action="new">＋</button>
+          </div>
+          <p class="column-sub">Новые задачи. Нажмите, чтобы начать работу.</p>
+          <div id="today-list" class="task-list"></div>
+          <button class="add-card" data-action="new">＋ Добавить задачу</button>
+        </div>
+
+        <div class="column progress-column">
+          <div class="column-head">
+            <div><span class="column-dot progress"></span><h3>В работе</h3><span id="progress-column-count" class="count-pill">0</span></div>
+          </div>
+          <p class="column-sub">Текущие задачи, комментарии и прогресс.</p>
+          <div id="progress-list" class="task-list"></div>
+        </div>
+
+        <div class="column completed-column">
+          <div class="column-head">
+            <div><span class="column-dot done"></span><h3>Завершено</h3><span id="completed-column-count" class="count-pill">0</span></div>
+          </div>
+          <p class="column-sub">Все выполненные работы.</p>
+          <div id="completed-list" class="task-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-card task-modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="modal-status-badge" class="status-badge">Новая</span>
+          <h2 id="modal-title">Новая задача</h2>
+        </div>
+        <button class="icon-btn" data-close-modal>×</button>
+      </div>
+
+      <form id="task-form">
+        <input id="task-id" type="hidden">
+        <label>Название задачи<input id="task-title" required maxlength="140" placeholder="Например: Подготовить отчёт"></label>
+        <div class="form-grid">
+          <label>Дата<input id="task-date" type="date" required></label>
+          <label>Ответственный<select id="task-assignee"><option value="">Не назначен</option></select></label>
+        </div>
+        <label>Описание<textarea id="task-description" rows="3" maxlength="1000" placeholder="Что нужно сделать?"></textarea></label>
+
+        <div class="form-grid">
+          <label>Статус
+            <select id="task-status">
+              <option value="todo">Новая</option>
+              <option value="in_progress">В работе</option>
+              <option value="done">Завершена</option>
+            </select>
+          </label>
+          <label>Прогресс <span id="progress-value">0%</span>
+            <input id="task-progress" type="range" min="0" max="100" step="5" value="0">
+          </label>
+        </div>
+
+        <div id="comment-block" class="comments-block">
+          <div class="comments-head"><h3>Комментарии</h3><span id="comments-count">0</span></div>
+          <div id="comments-list" class="comments-list"></div>
+          <div class="comment-form">
+            <textarea id="new-comment" rows="2" placeholder="Добавить комментарий..."></textarea>
+            <button class="secondary" type="button" id="add-comment">Добавить</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="danger ghost" id="delete-task">Удалить</button>
+          <span class="actions-spacer"></span>
+          <button type="button" class="ghost" data-close-modal>Отмена</button>
+          <button type="submit" class="primary">Сохранить</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="person-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close-person></div>
+    <section class="modal-card small-modal">
+      <div class="modal-head"><h2>Новый ответственный</h2><button class="icon-btn" data-close-person>×</button></div>
+      <form id="person-form">
+        <label>Имя<input id="person-name" required maxlength="60" placeholder="Например: Анна"></label>
+        <label>Email (необязательно)<input id="person-email" type="email" maxlength="120" placeholder="anna@example.com"></label>
+        <div class="modal-actions"><span class="actions-spacer"></span><button type="button" class="ghost" data-close-person>Отмена</button><button class="primary">Добавить</button></div>
+      </form>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

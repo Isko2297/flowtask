@@ -1,0 +1,1 @@
+window.SUPABASE_CONFIG = { url: "https://zeqbdlqexvkmvnkbimmm.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplcWJkbHFleHZrbXZua2JpbW1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyOTQ4OTksImV4cCI6MjEwMTg3MDg5OX0.wbT4mUYcvoxS8OIjT4fJzPGwoaiSJLGrR7culS058xc" };
